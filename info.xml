@@ -21,6 +21,7 @@
     <ver>6.14</ver>
   </compatibility>
   <requires>
+    <ext>civi_campaign</ext>
     <ext>civi_contribute</ext>
     <ext>civi_member</ext>
     <ext>org.project60.sepa</ext>
