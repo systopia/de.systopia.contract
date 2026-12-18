@@ -192,19 +192,17 @@ class CRM_Contract_Form_Create extends CRM_Core_Form {
     );
 
     // Membership type (membership)
-    $MembershipTypeOptions = [];
-    foreach (civicrm_api3(
-      'MembershipType',
-      'get',
-      ['is_active' => 1, 'options' => ['limit' => 0, 'sort' => 'weight']]
-    )['values'] as $MembershipType) {
-      $MembershipTypeOptions[$MembershipType['id']] = $MembershipType['name'];
-    }
+    $membershipTypeOptions = \Civi\Api4\MembershipType::get()
+      ->addSelect('id', 'title')
+      ->addWhere('is_active', '=', TRUE)
+      ->addOrderBy('weight')
+      ->execute()
+      ->column('title', 'id');
     $this->add(
       'select',
       'membership_type_id',
       E::ts('Membership type'),
-      ['' => E::ts('- none -')] + $MembershipTypeOptions,
+      ['' => E::ts('- none -')] + $membershipTypeOptions,
       TRUE,
       ['class' => 'crm-select2']
     );
