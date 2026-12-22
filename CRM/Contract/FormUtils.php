@@ -105,9 +105,15 @@ class CRM_Contract_FormUtils {
     $details = $this->form->getTemplateVars('viewCustomData');
     $customGroupTableId = key($details[$rcur_field['custom_group_id']]);
     $recContributionId =
-      $details[$rcur_field['custom_group_id']][$customGroupTableId]['fields'][$rcur_field['id']]['data'];
+      $details[$rcur_field['custom_group_id']][$customGroupTableId]['fields'][$rcur_field['id']]['data'] ?? NULL;
     try {
-      $recContribution = civicrm_api3('ContributionRecur', 'getsingle', ['id' => $recContributionId]);
+      // Without a recurring contribution the amount is shown in the default currency.
+      $currency = NULL;
+      if (is_numeric($recContributionId)) {
+        /** @phpstan-var array{currency: string} $recContribution */
+        $recContribution = civicrm_api3('ContributionRecur', 'getsingle', ['id' => $recContributionId]);
+        $currency = $recContribution['currency'];
+      }
       $customGroupTableId = key($details[$rcur_field['custom_group_id']]);
       $annual_amount_field = civicrm_api3(
         'CustomField',
@@ -120,7 +126,7 @@ class CRM_Contract_FormUtils {
         ?? '';
       // phpcs:enable
       if (is_numeric($annual_amount_value)) {
-        $annual_amount_value = CRM_Utils_Money::format($annual_amount_value, $recContribution['currency'] ?? 'EUR');
+        $annual_amount_value = CRM_Utils_Money::format($annual_amount_value, $currency);
       }
       // phpcs:disable Generic.Files.LineLength.TooLong
       $details[$annual_amount_field['custom_group_id']][$customGroupTableId]['fields'][$annual_amount_field['id']]['field_value'] = $annual_amount_value;
